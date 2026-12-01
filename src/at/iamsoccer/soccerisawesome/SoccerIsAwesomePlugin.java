@@ -204,6 +204,9 @@ public class SoccerIsAwesomePlugin extends JavaPlugin {
 //        log(NamedTextColor.RED, message);
         getLogger().log(Level.SEVERE, message, e);
     }
+    public void severe(String message) {
+        getLogger().log(Level.SEVERE, message);
+    }
 
     public void warn(String message) {
         log(NamedTextColor.RED, message);

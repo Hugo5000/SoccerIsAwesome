@@ -70,4 +70,7 @@ public abstract class AbstractModule {
     public final void severe(String s, Throwable t) {
         plugin.severe(String.format("[%s] %s", name, s), t);
     }
+    public final void severe(String s) {
+        plugin.severe(String.format("[%s] %s", name, s));
+    }
 }
