@@ -1,8 +1,11 @@
 package at.iamsoccer.soccerisawesome;
 
+import at.iamsoccer.soccerisawesome.effectItems.EffectItemEnchantModule;
+import at.iamsoccer.soccerisawesome.infiniteitems.InfiniteItemEnchantModule;
 import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import io.papermc.paper.registry.event.RegistryEvents;
 import org.bukkit.Bukkit;
 
 import java.io.IOException;
@@ -29,5 +32,10 @@ public class SHIABootstrap implements PluginBootstrap {
                 }
             }
         }));
+        context.getLifecycleManager().registerEventHandler(RegistryEvents.ENCHANTMENT.compose(), event -> {
+            InfiniteItemEnchantModule.registerEnchantment(event);
+            EffectItemEnchantModule.registerEnchantment(event);
+        });
     }
+
 }

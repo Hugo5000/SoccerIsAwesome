@@ -1,13 +1,14 @@
 package at.iamsoccer.soccerisawesome;
 
 import at.hugob.plugin.library.config.MiniMsgLegacyHybridSerializer;
-import at.iamsoccer.soccerisawesome.biomes.BiomesModule;
 import at.iamsoccer.soccerisawesome.blockrotator.BlockRotatorListener;
 import at.iamsoccer.soccerisawesome.cauldronconcrete.CauldronConcreteModule;
 import at.iamsoccer.soccerisawesome.colorfulshulkers.ColorfulShulkers;
 import at.iamsoccer.soccerisawesome.craftingrecipes.CraftingRecipes;
 import at.iamsoccer.soccerisawesome.damagenullifier.DamageNullifierOnTeleportOrJoinNullifyListener;
+import at.iamsoccer.soccerisawesome.effectItems.EffectItemEnchantModule;
 import at.iamsoccer.soccerisawesome.essentialsafkhook.EssentialsAFKHookListener;
+import at.iamsoccer.soccerisawesome.infiniteitems.InfiniteItemEnchantModule;
 import at.iamsoccer.soccerisawesome.infinitesnowball.InfiniteSnowballModule;
 import at.iamsoccer.soccerisawesome.itemrename.ItemRenameModule;
 import at.iamsoccer.soccerisawesome.lessannoyingitemframes.LessAnnoyingItemFramesListener;
@@ -38,7 +39,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -75,7 +75,9 @@ public class SoccerIsAwesomePlugin extends JavaPlugin {
             new ItemRenameModule(this),
 //            new BiomesModule(this),
             new FakeOperatorModule(this),
-            new ResourcePackLoaderModule(this)
+            new ResourcePackLoaderModule(this),
+            new InfiniteItemEnchantModule(this),
+            new EffectItemEnchantModule(this)
         ));
 
         var iter = modules.iterator();
