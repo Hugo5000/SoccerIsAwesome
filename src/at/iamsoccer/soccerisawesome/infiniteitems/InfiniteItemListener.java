@@ -46,13 +46,11 @@ public class InfiniteItemListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onEatItem(PlayerItemHeldEvent event) {
         @Nullable var item = event.getPlayer().getInventory().getItem(event.getNewSlot());
-        Bukkit.getLogger().info("checking remainder");
         if (item == null || !item.containsEnchantment(InfiniteItemEnchantModule.enchantment())) return;
         setRemainder(item);
     }
 
     private static ItemStack setRemainder(ItemStack item) {
-        Bukkit.getLogger().info("setting remainder");
         var nonUseItem = item.clone();
         nonUseItem.setAmount(1);
         nonUseItem.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
