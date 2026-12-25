@@ -1,7 +1,7 @@
 name: SHIA
 version: ${project.version}
 description: ${project.description}
-load: STARTUP
+load: POSTWORLD
 api-version: '1.21.10'
 author: Hugo B.
 authors:
@@ -21,6 +21,9 @@ dependencies:
       load: BEFORE
       required: true
     Essentials:
+      load: BEFORE
+      required: false
+    packetevents:
       load: BEFORE
       required: false
 
@@ -169,3 +172,9 @@ permissions:
   shia.fakeop:
     description: allows the player to use op stuff without being op
     default: false
+  shia.scrollablecustomdata:
+    description: allows the player make a custom data scrollable with /shia scrollableCustomData <int> <int>
+    default: op
+  shia.effectenchantlimiter:
+    description: allows the player to limit an items effect enchants to a specific player
+    default: op

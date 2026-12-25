@@ -1,6 +1,10 @@
 package at.iamsoccer.soccerisawesome;
 
 import co.aikar.commands.PaperCommandManager;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -8,6 +12,7 @@ import org.bukkit.event.Listener;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
 public abstract class AbstractModule {
     private final String name;
@@ -49,6 +54,7 @@ public abstract class AbstractModule {
     public void reload() {}
 
     public void lifecycleHandler(SoccerIsAwesomePlugin.ICommandRegistration register) {}
+    public void shiaCommand(LiteralArgumentBuilder<CommandSourceStack> shiaCommand) {}
 
     public boolean disable(PaperCommandManager commandManager) {
         for (Listener listener : listeners) {

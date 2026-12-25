@@ -15,6 +15,7 @@ import at.iamsoccer.soccerisawesome.lessannoyingitemframes.LessAnnoyingItemFrame
 import at.iamsoccer.soccerisawesome.operator.FakeOperatorModule;
 import at.iamsoccer.soccerisawesome.prettycoloredglass.PrettyColoredGlassListener;
 import at.iamsoccer.soccerisawesome.resourcepackloader.ResourcePackLoaderModule;
+import at.iamsoccer.soccerisawesome.scrollablecustomdata.ScrollableCustomDataModule;
 import at.iamsoccer.soccerisawesome.sheepcolorchanger.SheepColorChangerListener;
 import at.iamsoccer.soccerisawesome.sizechanger.SizeChangerModule;
 import at.iamsoccer.soccerisawesome.waypoints.WaypointModule;
@@ -77,7 +78,8 @@ public class SoccerIsAwesomePlugin extends JavaPlugin {
             new FakeOperatorModule(this),
             new ResourcePackLoaderModule(this),
             new InfiniteItemEnchantModule(this),
-            new EffectItemEnchantModule(this)
+            new EffectItemEnchantModule(this),
+            new ScrollableCustomDataModule(this)
         ));
 
         var iter = modules.iterator();
@@ -104,6 +106,7 @@ public class SoccerIsAwesomePlugin extends JavaPlugin {
             var shiaCommand = createShiaCommand();
             for (AbstractModule module : modules) {
                 module.lifecycleHandler(registrar::register);
+                module.shiaCommand(shiaCommand);
             }
             registrar.register(shiaCommand.build());
         });
