@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
@@ -28,12 +29,19 @@ public class InfiniteItemListener implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> setRemainder(event.getPlayer(), event.getHand()), 2);
     }
 
+    @EventHandler(ignoreCancelled = true)
+    public void onEatItem(InventoryClickEvent event) {
+        @Nullable var item = event.getCurrentItem();
+        if (item == null || !item.containsEnchantment(InfiniteItemEnchantModule.enchantment())) return;
+        setRemainder(item);
+    }
+
     @EventHandler(ignoreCancelled = false)
     public void onItemUse(PlayerInteractEvent event) {
         if (event.getAction() == Action.PHYSICAL) return;
         var item = event.getPlayer().getInventory().getItem(event.getHand());
         if (item == null || !item.containsEnchantment(InfiniteItemEnchantModule.enchantment()) || item.hasData(DataComponentTypes.CONSUMABLE)) return;
-        if(!item.hasData(DataComponentTypes.USE_REMAINDER)) setRemainder(item);
+        if (!item.hasData(DataComponentTypes.USE_REMAINDER)) setRemainder(item);
         Bukkit.getScheduler().runTask(plugin, () -> setRemainder(event.getPlayer(), event.getHand()));
     }
 
