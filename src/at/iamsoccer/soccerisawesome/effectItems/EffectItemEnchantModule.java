@@ -62,7 +62,7 @@ public class EffectItemEnchantModule extends AbstractModule {
                     var optProfile = resolver.resolve(ctx.getSource()).stream().findFirst();
                     if (optProfile.isEmpty()) throw UNKNOWN_PLAYER.create();
                     var profile = optProfile.get();
-                    if(profile.isComplete()) info("Profile is already complete!");
+                    // this might be able to be removed since the argument already auto completes it?
                     if (!profile.completeFromCache(true, false)) throw UNKNOWN_PLAYER.create();
                     var item = player.getInventory().getItemInMainHand();
                     var effectRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.MOB_EFFECT);

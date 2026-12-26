@@ -49,7 +49,7 @@ public class ScrollableCustomDataModule extends AbstractModule implements Listen
     public static final SimpleCommandExceptionType ITEM_REQUIRED = new SimpleCommandExceptionType(new LiteralMessage("You need to have an item in your hand to do this!"));
     public static final SimpleCommandExceptionType POISONOUS_POTATO_REQUIRED = new SimpleCommandExceptionType(new LiteralMessage("The item needs to be a poisonous potato!"));
 
-    public static final NamespacedKey MAX_SCROLL_DIMENSIONS = new NamespacedKey("shia", "scroll_dimensions");
+    public static final NamespacedKey MAX_SCROLL_DIMENSIONS = new NamespacedKey("shia", "max_scroll_dimensions");
 
     public ScrollableCustomDataModule(SoccerIsAwesomePlugin plugin) {
         super(plugin, "ScrollableCustomData");
@@ -74,7 +74,6 @@ public class ScrollableCustomDataModule extends AbstractModule implements Listen
             public void onPacketReceive(PacketReceiveEvent event) {
                 if (event.getPacketType() != PacketType.Play.Client.SELECT_BUNDLE_ITEM) return;
                 var packet = new WrapperPlayClientSelectBundleItem(event);
-                plugin.getLogger().info("scrolled: " + packet.getSelectedItemIndex());
                 var player = event.<Player>getPlayer();
                 if (packet.getSelectedItemIndex() == -1) {
                     previousSlots.removeInt(player.getUniqueId());
@@ -147,8 +146,6 @@ public class ScrollableCustomDataModule extends AbstractModule implements Listen
                             var mainHand = player.getInventory().getItemInMainHand();
                             if (mainHand.isEmpty()) throw ITEM_REQUIRED.create();
                             if (mainHand.getType() != Material.POISONOUS_POTATO) throw POISONOUS_POTATO_REQUIRED.create();
-                            Registry<ItemType> itemRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ITEM);
-                            if (itemRegistry.getTag(ItemTypeTagKeys.BUNDLES).resolve(itemRegistry).contains(mainHand.getType().asItemType())) plugin.getLogger().info("test");
                             mainHand.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
                                 .addFloat(0).addFloat(0)
                                 .build());
@@ -177,7 +174,6 @@ public class ScrollableCustomDataModule extends AbstractModule implements Listen
 
     @EventHandler(ignoreCancelled = true)
     public void onPrepareCrafting(PrepareItemCraftEvent event) {
-        plugin.getLogger().info("Crafting");
         if (Arrays.stream(event.getInventory().getMatrix()).filter(Objects::nonNull).map(ItemStack::getType).anyMatch(Material.POISONOUS_POTATO::equals)) {
             event.getInventory().setResult(ItemStack.empty());
         }
