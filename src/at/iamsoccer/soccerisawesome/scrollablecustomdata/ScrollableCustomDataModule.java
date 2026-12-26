@@ -19,26 +19,22 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BundleContents;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
-import io.papermc.paper.registry.keys.tags.ItemTypeTagKeys;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.ItemType;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -76,14 +72,14 @@ public class ScrollableCustomDataModule extends AbstractModule implements Listen
                 if (event.getPacketType() != PacketType.Play.Client.SELECT_BUNDLE_ITEM) return;
                 var packet = new WrapperPlayClientSelectBundleItem(event);
                 var player = event.<Player>getPlayer();
-                if(player.getGameMode() == GameMode.CREATIVE) {
+                if (player.getGameMode() == GameMode.CREATIVE) {
                     // this doesn't work in creative since the slot is always 0
                     return;
                 }
                 if (packet.getSelectedItemIndex() == -1) {
                     previousSlots.removeInt(player.getUniqueId());
                     return;
-                } else if(packet.getSelectedItemIndex() == previousSlots.getInt(player.getUniqueId())) {
+                } else if (packet.getSelectedItemIndex() == previousSlots.getInt(player.getUniqueId())) {
                     previousSlots.removeInt(player.getUniqueId());
                 }
                 var item = player.getOpenInventory().getItem(packet.getSlotId());
@@ -182,5 +178,25 @@ public class ScrollableCustomDataModule extends AbstractModule implements Listen
         if (Arrays.stream(event.getInventory().getMatrix()).filter(Objects::nonNull).map(ItemStack::getType).anyMatch(Material.POISONOUS_POTATO::equals)) {
             event.getInventory().setResult(ItemStack.empty());
         }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBundleInteract(InventoryClickEvent event) {
+        switch (event.getAction()) {
+            case PICKUP_ALL_INTO_BUNDLE,
+                 PICKUP_FROM_BUNDLE,
+                 PICKUP_SOME_INTO_BUNDLE,
+                 PLACE_ALL_INTO_BUNDLE,
+                 PLACE_FROM_BUNDLE,
+                 PLACE_SOME_INTO_BUNDLE -> {
+                if (isScrollableItem(event.getCursor()) || isScrollableItem(event.getCurrentItem())) {
+                    event.setCancelled(true);
+                }
+            }
+        }
+    }
+
+    private boolean isScrollableItem(@Nullable ItemStack item) {
+        return item != null && !item.isEmpty() && item.getPersistentDataContainer().has(MAX_SCROLL_DIMENSIONS);
     }
 }
