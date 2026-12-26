@@ -25,6 +25,7 @@ import io.papermc.paper.registry.keys.tags.ItemTypeTagKeys;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -75,6 +76,10 @@ public class ScrollableCustomDataModule extends AbstractModule implements Listen
                 if (event.getPacketType() != PacketType.Play.Client.SELECT_BUNDLE_ITEM) return;
                 var packet = new WrapperPlayClientSelectBundleItem(event);
                 var player = event.<Player>getPlayer();
+                if(player.getGameMode() == GameMode.CREATIVE) {
+                    // this doesn't work in creative since the slot is always 0
+                    return;
+                }
                 if (packet.getSelectedItemIndex() == -1) {
                     previousSlots.removeInt(player.getUniqueId());
                     return;
