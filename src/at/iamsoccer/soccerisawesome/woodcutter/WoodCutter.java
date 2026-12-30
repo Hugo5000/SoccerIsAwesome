@@ -13,6 +13,7 @@ import org.bukkit.inventory.ItemType;
 import org.bukkit.inventory.StonecuttingRecipe;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +46,6 @@ public class WoodCutter extends AbstractModule {
         if (!super.disable(commandManager)) return false; // should never fail
         if (Bukkit.isStopping()) return true;
         tryRemoveStonecutterRecipes();
-        Bukkit.getServer().updateRecipes();
         return true;
     }
 
@@ -55,22 +55,23 @@ public class WoodCutter extends AbstractModule {
         verbose = config.getBoolean("verbose", false);
         tryRemoveStonecutterRecipes();
         tryCreateStonecutterRecipes();
-        Bukkit.getServer().updateRecipes();
     }
 
     private void tryCreateStonecutterRecipes() {
+        var recipes = new ArrayList<StonecuttingRecipe>(255);
         parseItemTypesFromConfigAt("recipes", "from", "to", (inputItemType, resultItemTypes, amount) -> {
             if (verbose) info("Adding recipes: %s -> %s * %s".formatted(inputItemType.key().asMinimalString(), amount, resultItemTypes.stream().map(i -> i.key().asMinimalString()).collect(Collectors.joining(", "))));
             for (ItemType resultItemType : resultItemTypes) {
-                registerWoodCutterRecipe(inputItemType, resultItemType, amount);
+                recipes.add(createWoodCutterRecipe(inputItemType, resultItemType, amount));
             }
         });
         parseItemTypesFromConfigAt("reverse-recipes", "to", "from", (resultItemType, inputItemTypes, amount) -> {
             if (verbose) info("Adding recipes: %s -> %s * %s".formatted(inputItemTypes.stream().map(i -> i.key().asMinimalString()).collect(Collectors.joining(", ")), amount, resultItemType.key().asMinimalString()));
             for (ItemType inputItemType : inputItemTypes) {
-                registerWoodCutterRecipe(inputItemType, resultItemType, amount);
+                recipes.add(createWoodCutterRecipe(inputItemType, resultItemType, amount));
             }
         });
+        Bukkit.addRecipes(new ArrayList<>(recipes));
         if (!verbose) info("Registered %s recipes!".formatted(registeredRecipes.size()));
     }
 
@@ -109,8 +110,7 @@ public class WoodCutter extends AbstractModule {
             final char c = pattern.charAt(i);
             if (c == '$' && ++i < len) {
                 sb.append(switch (pattern.charAt(i)) {
-                    case '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' ->
-                        matchResult.matcher == null ? "" : matchResult.matcher.group(Integer.parseInt(String.valueOf(pattern.charAt(i))));
+                    case '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' -> matchResult.matcher == null ? "" : matchResult.matcher.group(Integer.parseInt(String.valueOf(pattern.charAt(i))));
                     case 'k' -> matchResult.itemType.key().namespace();
                     case 'v' -> matchResult.itemType.key().value();
                     default -> '$' + pattern.charAt(i);
@@ -140,7 +140,7 @@ public class WoodCutter extends AbstractModule {
     private record MatchResult(ItemType itemType, @Nullable Matcher matcher) {
     }
 
-    private void registerWoodCutterRecipe(ItemType fromItem, ItemType toItem, int amount) {
+    private StonecuttingRecipe createWoodCutterRecipe(ItemType fromItem, ItemType toItem, int amount) {
         try {
             final NamespacedKey key = NamespacedKey.fromString(fromItem.key().value() + "_to_" + toItem.key().value(), plugin);
             final StonecuttingRecipe recipe = new StonecuttingRecipe(
@@ -148,18 +148,16 @@ public class WoodCutter extends AbstractModule {
                 toItem.createItemStack(amount),
                 Objects.requireNonNull(fromItem.asMaterial())
             );
-            Bukkit.getServer().addRecipe(recipe, false);
-            registeredRecipes.add(key);
+            return recipe;
         } catch (Exception e) {
             severe("Failed to create recipe %s -> %s".formatted(fromItem.key().asMinimalString(), toItem.key().asMinimalString()), e);
         }
+        return null;
     }
 
     private void tryRemoveStonecutterRecipes() {
         // this should never fail, since it only unregisters registered recipes
-        for (var key : registeredRecipes) {
-            Bukkit.getServer().removeRecipe(key, false);
-        }
+        Bukkit.getServer().removeRecipes(registeredRecipes);
         registeredRecipes.clear();
     }
 }

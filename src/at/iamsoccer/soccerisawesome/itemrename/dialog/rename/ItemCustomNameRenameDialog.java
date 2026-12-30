@@ -9,7 +9,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-@SuppressWarnings("UnstableApiUsage")
 public class ItemCustomNameRenameDialog extends AbstractRenameDialog {
 
     public ItemCustomNameRenameDialog(@Nullable Permission permission, @Nullable Supplier<AbstractDialogFactory<Player>> returnDialogSupplier) {

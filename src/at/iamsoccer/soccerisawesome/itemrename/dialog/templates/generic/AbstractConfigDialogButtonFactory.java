@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.function.Supplier;
 
-@SuppressWarnings("UnstableApiUsage")
 public abstract class AbstractConfigDialogButtonFactory<User extends Audience> extends AbstractDialogButtonFactory<User> implements IConfigSectionReloadable {
     private HashMap<String, DialogButton.UnparsedButtonInfo> buttonInfos;
     protected YamlFileConfig config;

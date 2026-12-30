@@ -8,7 +8,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-@SuppressWarnings("UnstableApiUsage")
 public abstract class AbstractDialogButtonFactory<User extends Audience> implements IComponentParser<User> {
     protected final Class<User> userClass;
     private final @Nullable Supplier<AbstractDialogFactory<User>> returnDialogFactorySupplier;

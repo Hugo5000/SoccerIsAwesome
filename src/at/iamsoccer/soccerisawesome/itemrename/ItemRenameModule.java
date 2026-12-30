@@ -175,7 +175,7 @@ public class ItemRenameModule extends AbstractModule implements Listener {
     }
 
 
-    public static Permission createPermission(@SuppressWarnings("UnstableApiUsage") DataComponentType dataComponentType) {
+    public static Permission createPermission(DataComponentType dataComponentType) {
         final String permissionName = "shia.rename.component." + dataComponentType.key().asString().replace(":", ".");
         @Nullable var perm = Bukkit.getPluginManager().getPermission(permissionName);
         if (perm != null) return perm;

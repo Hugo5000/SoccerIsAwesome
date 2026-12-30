@@ -126,8 +126,9 @@
             <url>https://repo.essentialsx.net/releases/</url>
         </repository>
         <repository>
-            <id>biomesapi</id>
-            <url>https://repo.jsinco.dev/releases/</url>
+            <!-- BiomesAPI -->
+            <id>wyck</id>
+            <url>https://repo.wyck.dev/snapshots</url>
         </repository>
         <repository>
             <id>packetevents-releases</id>
@@ -149,7 +150,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.21.11-R0.1-SNAPSHOT</version>
+            <version>26.3.build.278-stable</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -159,21 +160,15 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>me.outspending.biomesapi</groupId>
-            <artifactId>BiomesAPI</artifactId>
-            <version>2.4.0-d8ace33</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
             <groupId>net.luckperms</groupId>
             <artifactId>api</artifactId>
-            <version>5.4</version>
+            <version>5.5</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>net.essentialsx</groupId>
             <artifactId>EssentialsX</artifactId>
-            <version>2.20.0</version>
+            <version>2.21.2</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -193,6 +188,12 @@
             <artifactId>packetevents-spigot</artifactId>
             <version>2.11.2</version>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!-- Biomes API-->
+            <groupId>dev.wyck</groupId>
+            <artifactId>wyck</artifactId>
+            <version>4.0.0-0db056f</version>
         </dependency>
     </dependencies>
 </project>

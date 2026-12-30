@@ -5,6 +5,7 @@ import at.iamsoccer.soccerisawesome.SoccerIsAwesomePlugin;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.PaperCommandManager;
 import com.earth2me.essentials.Essentials;
+import com.earth2me.essentials.I18n;
 import com.earth2me.essentials.User;
 import net.ess3.api.events.AfkStatusChangeEvent;
 import org.bukkit.Bukkit;
@@ -19,8 +20,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.ArrayList;
-
-import static com.earth2me.essentials.I18n.tl;
 
 
 public class EssentialsAFKHookListener extends AbstractModule implements Listener {
@@ -41,9 +40,6 @@ public class EssentialsAFKHookListener extends AbstractModule implements Listene
         if (!super.enable(commandManager)) return false;
         essentials = (Essentials) Bukkit.getPluginManager().getPlugin("Essentials");
 
-        command = new EssentialsAFKHookCommands(this);
-        commandManager.registerCommand(command);
-
         return true;
     }
 
@@ -61,7 +57,7 @@ public class EssentialsAFKHookListener extends AbstractModule implements Listene
             registerPermission(perm);
         }
         for (var permissionMessage : permissionMessages) {
-            plugin.getLogger().info(permissionMessage.permission.getName() + ": " + permissionMessage.message + " (" + permissionMessage.msgResponse + ")");
+            info(permissionMessage.permission.getName() + ": " + permissionMessage.message + " (" + permissionMessage.msgResponse + ")");
         }
     }
 
@@ -96,7 +92,7 @@ public class EssentialsAFKHookListener extends AbstractModule implements Listene
             // check if the player has the permission for this afk message beacuse we will hide the player to hide the initial afk messages
             if (!event.getAffected().getBase().hasPermission(permissionMessage.permission)) continue;
             // get the user away self message
-            final String selfmsg = tl("userIsAwaySelf", user.getDisplayName());
+            final String selfmsg = I18n.tlLiteral("userIsAwaySelf", user.getDisplayName());
             // hide the player so he doesnt send the essentials afk messages
             user.setHidden(true);
             Bukkit.getScheduler().runTask(plugin, () -> {

@@ -29,7 +29,6 @@ public class SizeChangerModule extends AbstractModule {
     public final List<SizePermission> sizePermissions = new ArrayList<>();
     public YamlFileConfig config;
     public Permission usePerm;
-    public Permission reloadPerm;
     public Permission bypassPerm;
 
     public final Set<AttributeInfo> attributeTypes = new HashSet<>();

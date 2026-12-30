@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-@SuppressWarnings("UnstableApiUsage")
 public abstract class ToggleComponentDialogButton<DataComponentType extends io.papermc.paper.datacomponent.DataComponentType> extends AbstractItemDialogButtonFactory {
     protected final DataComponentType dataComponentType;
 

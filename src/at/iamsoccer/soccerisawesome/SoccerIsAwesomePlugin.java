@@ -99,8 +99,6 @@ public class SoccerIsAwesomePlugin extends JavaPlugin {
             }
         }
 
-        getServer().getConsoleSender().sendMessage("Hi -Lynch");
-
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, commands -> {
             final var registrar = commands.registrar();
             var shiaCommand = createShiaCommand();

@@ -172,9 +172,15 @@ permissions:
   shia.fakeop:
     description: allows the player to use op stuff without being op
     default: false
+  # Scrollable CustomData
   shia.scrollablecustomdata:
     description: allows the player make a custom data scrollable with /shia scrollableCustomData <int> <int>
     default: op
+  # Effect Enchants
   shia.effectenchantlimiter:
     description: allows the player to limit an items effect enchants to a specific player
+    default: op
+  # Biomes
+  shia.biomes:
+    description: allows modifying biomes
     default: op

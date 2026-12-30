@@ -18,7 +18,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-@SuppressWarnings("UnstableApiUsage")
 public class PlayerItemLoreRenameDialog extends AbstractRenameDialog {
     public PlayerItemLoreRenameDialog(@Nullable Permission permission, @Nullable Supplier<AbstractDialogFactory<Player>> returnDialogSupplier) {
         super(permission, returnDialogSupplier);

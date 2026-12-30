@@ -117,6 +117,7 @@ public class WaypointsDialogFactory {
 
     private void confirmCallback(DialogResponseView response, Audience audience) {
         if (!(audience instanceof Player player)) return;
+        if (!player.hasPermission("sia.waypoint")) return;
         final var transmit = response.getText("transmit");
         final var receive = response.getText("receive");
         if (!id_range_map.containsKey(transmit) || !id_range_map.containsKey(receive)) {

@@ -21,7 +21,6 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-@SuppressWarnings("UnstableApiUsage")
 public class ItemLoreRenameDialog extends AbstractRenameDialog {
     private static final HashBiMap<UUID, String> UUID_NAME_MAP = HashBiMap.create();
 

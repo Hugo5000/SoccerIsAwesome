@@ -13,9 +13,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.CraftingRecipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
-import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.recipe.CraftingBookCategory;
@@ -40,7 +40,7 @@ public class CraftingRecipes extends AbstractModule implements Listener {
     private boolean verbose = false;
 
     private final Set<NamespacedKey> registeredRecipes = new HashSet<>();
-    private final List<Recipe> removedRecipes = new ArrayList<>();
+    private final List<CraftingRecipe> removedRecipes = new ArrayList<>();
 
     public CraftingRecipes(SoccerIsAwesomePlugin plugin) {
         super(plugin, "CraftingRecipes");
@@ -58,7 +58,6 @@ public class CraftingRecipes extends AbstractModule implements Listener {
         if (!super.disable(commandManager)) return false; // should never fail
         if (Bukkit.isStopping()) return true;
         resetRecipes();
-        Bukkit.getServer().updateRecipes();
         return true;
     }
 
@@ -68,20 +67,22 @@ public class CraftingRecipes extends AbstractModule implements Listener {
         verbose = config.getBoolean("verbose", false);
         resetRecipes();
         tryCreateRecipes();
-        Bukkit.getServer().updateRecipes();
         Bukkit.getOnlinePlayers().forEach(player -> player.discoverRecipes(registeredRecipes));
     }
 
     private void tryCreateRecipes() {
+        var recipies = new ArrayList<CraftingRecipe>(255);
         parseRecipesFromConfigAt("shapeless", (resultStack, ingredientTypes, map) -> {
             if (map.get("replace") instanceof Boolean bool && bool) {
-                removeRecipesFor(resultStack);
+                removedRecipes.addAll(getRecipiesFor(resultStack));
             }
             CraftingBookCategory category = getCategory(map);
             if (category == null) return;
-            if (verbose)
-                info("Adding shapeless recipe: %s <- %s".formatted(resultStack.getType().key().asMinimalString(), ingredientTypes.stream().map(itemType -> itemType.key().asMinimalString()).collect(Collectors.joining(", "))));
-            registerShapelessRecipe(resultStack, ingredientTypes, category);
+            if (verbose) info("Adding shapeless recipe: %s <- %s".formatted(resultStack.getType().key().asMinimalString(), ingredientTypes.stream().map(itemType -> itemType.key().asMinimalString()).collect(Collectors.joining(", "))));
+            var recipe = createShapelessRecipe(resultStack, ingredientTypes, category);
+            if (recipe != null) {
+                recipies.add(recipe);
+            }
         });
         parseRecipesFromConfigAt("shaped", (resultStack, ingredientTypes, map) -> {
             if (!(map.get("shape") instanceof List<?> list) || list.stream().anyMatch(Predicate.not(String.class::isInstance))) {
@@ -92,16 +93,22 @@ public class CraftingRecipes extends AbstractModule implements Listener {
             if (category == null) return;
 
             if (map.get("replace") instanceof Boolean bool && bool) {
-                removeRecipesFor(resultStack);
+                removedRecipes.addAll(getRecipiesFor(resultStack));
             }
-            if (verbose)
-                info("Adding shaped recipe: %s <- %s".formatted(resultStack.getType().key().asMinimalString(), ingredientTypes.stream().map(itemType -> itemType.key().asMinimalString()).collect(Collectors.joining(", "))));
+            if (verbose) info("Adding shaped recipe: %s <- %s".formatted(resultStack.getType().key().asMinimalString(), ingredientTypes.stream().map(itemType -> itemType.key().asMinimalString()).collect(Collectors.joining(", "))));
             //noinspection unchecked, its checked right above
-            registerShapedRecipe(resultStack, ingredientTypes, (List<String>) list, category);
+            var recipe = createShapedRecipe(resultStack, ingredientTypes, (List<String>) list, category);
+            if (recipe != null) {
+                recipies.add(recipe);
+            }
         });
-        if (!verbose)
+        // remove existing
+        Bukkit.removeRecipes(removedRecipes.stream().map(CraftingRecipe::getKey).toList());
+        // registering new
+        Bukkit.addRecipes(new ArrayList<>(recipies));
+        registeredRecipes.addAll(recipies.stream().map(CraftingRecipe::getKey).toList());
 
-            info("Registered %s recipes!".formatted(registeredRecipes.size()));
+        if (verbose) info("Registered %s recipes!".formatted(registeredRecipes.size()));
     }
 
     private @Nullable CraftingBookCategory getCategory(Map<?, ?> map) {
@@ -119,20 +126,11 @@ public class CraftingRecipes extends AbstractModule implements Listener {
         return category;
     }
 
-    private void removeRecipesFor(ItemStack resultStack) {
-        List<Recipe> recipes = Bukkit.getRecipesFor(resultStack);
-        removedRecipes.addAll(recipes);
-        for (Recipe recipe : recipes) {
-            NamespacedKey key;
-            if (recipe instanceof ShapelessRecipe shapeless) {
-                key = shapeless.getKey();
-            } else if (recipe instanceof ShapedRecipe shaped) {
-                key = shaped.getKey();
-            } else {
-                continue;
-            }
-            Bukkit.removeRecipe(key);
-        }
+    private List<CraftingRecipe> getRecipiesFor(ItemStack resultStack) {
+        return Bukkit.getRecipesFor(resultStack).stream()
+            .filter(recipe -> recipe instanceof ShapelessRecipe || recipe instanceof ShapedRecipe)
+            .map(CraftingRecipe.class::cast)
+            .toList();
     }
 
     private void parseRecipesFromConfigAt(String configLocation, TriConsumer<ItemStack, List<ItemType>, Map<?, ?>> consumer) {
@@ -231,8 +229,7 @@ public class CraftingRecipes extends AbstractModule implements Listener {
             final char c = pattern.charAt(i);
             if (c == '$' && ++i < len) {
                 sb.append(switch (pattern.charAt(i)) {
-                    case '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' ->
-                        itemMatchResult.matcher == null ? "" : itemMatchResult.matcher.group(Integer.parseInt(String.valueOf(pattern.charAt(i))));
+                    case '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' -> itemMatchResult.matcher == null ? "" : itemMatchResult.matcher.group(Integer.parseInt(String.valueOf(pattern.charAt(i))));
                     case 'k' -> itemMatchResult.itemStack.getType().key().namespace();
                     case 'v' -> itemMatchResult.itemStack.getType().key().value();
                     default -> '$' + pattern.charAt(i);
@@ -271,7 +268,7 @@ public class CraftingRecipes extends AbstractModule implements Listener {
     private record ItemMatchResult(ItemStack itemStack, @Nullable Matcher matcher) {
     }
 
-    private void registerShapedRecipe(ItemStack result, List<ItemType> inputs, List<String> list, CraftingBookCategory category) {
+    private ShapedRecipe createShapedRecipe(ItemStack result, List<ItemType> inputs, List<String> list, CraftingBookCategory category) {
         try {
             final NamespacedKey key = NamespacedKey.fromString(result.getType().key().value() + "_from_" + inputs.stream().map(i -> i.key().value()).collect(Collectors.joining("_")), plugin);
             final ShapedRecipe recipe = new ShapedRecipe(key, result);
@@ -280,35 +277,31 @@ public class CraftingRecipes extends AbstractModule implements Listener {
                 recipe.setIngredient(String.valueOf(i + 1).charAt(0), inputs.get(i).asMaterial());
             }
             recipe.setCategory(category);
-            Bukkit.addRecipe(recipe, false);
-            registeredRecipes.add(key);
+            return recipe;
         } catch (Exception e) {
             severe("Failed to create recipe %s -> %s".formatted(inputs.stream().map(i -> i.key().asMinimalString()).collect(Collectors.joining(", ")), result.getType().key().asMinimalString()), e);
         }
+        return null;
     }
 
-    private void registerShapelessRecipe(ItemStack result, List<ItemType> inputs, CraftingBookCategory category) {
+    private ShapelessRecipe createShapelessRecipe(ItemStack result, List<ItemType> inputs, CraftingBookCategory category) {
         try {
             final NamespacedKey key = NamespacedKey.fromString(result.getType().key().value() + "_from_" + inputs.stream().map(i -> i.key().value()).collect(Collectors.joining("_")), plugin);
             final ShapelessRecipe recipe = new ShapelessRecipe(key, result);
             inputs.stream().map(ItemType::asMaterial).forEach(recipe::addIngredient);
             recipe.setCategory(category);
-            Bukkit.addRecipe(recipe, false);
-            registeredRecipes.add(key);
+            return recipe;
         } catch (Exception e) {
             severe("Failed to create recipe %s -> %s".formatted(inputs.stream().map(i -> i.key().asMinimalString()).collect(Collectors.joining(", ")), result.getType().key().asMinimalString()), e);
         }
+        return null;
     }
 
     private void resetRecipes() {
         // this should never fail, since it only unregisters registered recipes
-        for (var key : registeredRecipes) {
-            Bukkit.removeRecipe(key, false);
-        }
+        Bukkit.removeRecipes(registeredRecipes);
         registeredRecipes.clear();
-        for (var recipe : removedRecipes) {
-            Bukkit.addRecipe(recipe, false);
-        }
+        Bukkit.addRecipes(new ArrayList<>(removedRecipes));
         removedRecipes.clear();
     }
 

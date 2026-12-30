@@ -44,7 +44,7 @@ public class CauldronConcreteModule extends AbstractModule implements Listener {
     @Override
     public boolean enable(PaperCommandManager commandManager) {
         if (!super.enable(commandManager)) return false;
-        RegistryAccess.registryAccess().getRegistry(RegistryKey.BLOCK).getTagValues(BlockTypeTagKeys.CONCRETE_POWDER).stream().map(BlockType::getItemType).forEach(powderedConcretes::add);
+        RegistryAccess.registryAccess().getRegistry(RegistryKey.BLOCK).getTagValues(BlockTypeTagKeys.CONCRETE_POWDERS).stream().map(BlockType::getItemType).forEach(powderedConcretes::add);
         for (ItemType powderedConcrete : powderedConcretes) {
             var powderedName = powderedConcrete.key().value();
             var concreteName = powderedName.substring(0, powderedName.lastIndexOf('_'));
