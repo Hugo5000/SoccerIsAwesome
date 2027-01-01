@@ -21,7 +21,7 @@ public class InfiniteItemEnchantModule extends AbstractModule {
     public static final Key ENCHANTMENT_KEY = Key.key("shia:infinite");
 
     public InfiniteItemEnchantModule(SoccerIsAwesomePlugin plugin) {
-        super(plugin, "EffectItemEnchant", new InfiniteItemListener(plugin));
+        super(plugin, "InfiniteItemEnchant", new InfiniteItemListener(plugin));
     }
 
     public static void registerEnchantment(RegistryComposeEvent<Enchantment, EnchantmentRegistryEntry.Builder> event) {
